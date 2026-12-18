@@ -1,20 +1,34 @@
-"""Deterministic make.fun entry: writes one fixed line to /output/entry.txt.
+#!/usr/bin/env python3
+"""Grandma's one-liner, written to /output/entry.txt.
 
-No dependencies, network, randomness, or secrets. For local testing only,
-falls back to ./output/entry.txt beside this file when /output is absent.
+The gate is a single line of at most 120 characters with no
+trailing newline. Locally, without /output, the line is written
+to ./output/entry.txt beside this script instead.
 """
 
-from pathlib import Path
+import os
 
-TEXT = "Your grandpa says I text too much, so I texted him from the next room. He replied, 'Who is this?' Love, Grandma"
+JOKE = (
+    "Your grandpa says I text too much, so I texted him from the "
+    "next room. He replied, 'Who is this?' Love, Grandma"
+)
 
 
-def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path(__file__).resolve().parent / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+def where_to_write():
+    # Grader first, local fallback second.
+    if os.path.isdir("/output"):
+        return "/output"
+    here = os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(here, "output")
+
+
+def main():
+    assert 1 <= len(JOKE) <= 120 and "\n" not in JOKE
+    folder = where_to_write()
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "entry.txt"), "w",
+              encoding="utf-8", newline="") as handle:
+        handle.write(JOKE)
 
 
 if __name__ == "__main__":
